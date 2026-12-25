@@ -104,7 +104,22 @@ function bunch(x,y){R(x+3,y+6,2,8,'#4fae3c');[[0,2,'#e3262f'],[5,0,'#f7d9c4'],[3
 let start=0,given=false;
 let end=0;
 function mug(x,y){R(x,y,8,11,'#e8a020');R(x-1,y-3,10,4,'#fff');R(x+8,y+2,3,6,'#ddd');}
+function night(v){
+ const k=Math.min(1,v/5),m=(a,b)=>Math.round(a+(b-a)*k);
+ R(0,0,160,144,`rgb(${m(232,10)},${m(130,8)},${m(110,32)})`);
+ c.globalAlpha=k;for(let i=0;i<30;i++)R(i*47%160,i*13%34,1,1,'#fff');[[138,13,7,'#f6edc0'],[142,11,6,'#0a0820']].forEach(([x,y,r,q])=>{c.fillStyle=q;c.beginPath();c.arc(x,y,r,0,7);c.fill();});c.globalAlpha=1;
+ R(14,34,132,80,'#3b2630');for(let y=38;y<112;y+=8)R(14,y,132,1,'#2a1a22');
+ R(56,58,48,56,'#14102a');R(62,52,36,6,'#14102a');R(70,49,20,3,'#14102a');
+ R(0,114,160,30,'#211c34');for(let x=0;x<160;x+=14)R(x,128,8,2,'#3a3452');
+ [34,122].forEach(x=>{c.globalAlpha=k*.3;R(x-6,62,16,16,'#ffd866');c.globalAlpha=1;R(x,66,4,8,'#ffd866');});
+ const w=Math.max(0,Math.min(1,(v-2)/6)),s=1.5-w,step=w<1?(v*5|0)%2:0;
+ c.save();c.globalAlpha=1-Math.max(0,(w-.7)/.3);c.translate(80,142-44*w);c.scale(s,s);
+ [[-17,'#5c3317','#7f8cff'],[1,'#0b090e','#e5739b']].forEach(([x,h,d])=>{person(x,-31,h,d,false,step);R(x+3,-27,10,9,h);});
+ R(-4,-13,8,2,'#f3c6a0');c.restore();
+ if(v>8.5)T('Happy Birthday, Somi ♥',80,28,'#ffd0e0',9);
+}
 function party(u){
+ if(u>=10){night(u-10);c.fillStyle=`rgba(5,4,12,${Math.max(0,11-u)})`;c.fillRect(0,0,160,144);return;}
  const a='#5c3317',b='#0b090e';
  if(u<3){
   const k=Math.min(1,u/1.2);
@@ -119,6 +134,7 @@ function party(u){
  R(50,y+6,l-50,3,'#f3c6a0');R(r+8,y+6,110-r-8,3,'#f3c6a0');
  mug(l,y);mug(r,y);
  if(up)T('PROST!',80,78,'#fff',10);
+ if(u>8){c.fillStyle=`rgba(5,4,12,${Math.min(1,(u-8)/2)})`;c.fillRect(0,0,160,144);}
 }
 function draw(now){
  const t=start?(now-start)/1000:0;
