@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A birthday letter for you</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+body{margin:0;background:#05040a;color:#f4f0ff;font:500 1.2rem/1.4 'Pixelify Sans',monospace;text-align:center}
+main{max-width:26rem;margin:auto;padding:1rem}
+canvas{width:100%;display:block;border-radius:6px}
+#scene{image-rendering:pixelated;aspect-ratio:10/9}
+#box{display:block;width:100%;box-sizing:border-box;min-height:9rem;margin-top:.75rem;padding:1rem;font:inherit;text-align:left;white-space:pre-wrap;background:#f8f8f0;color:#20202c;border:4px solid #20202c;outline:3px solid #8890b0;border-radius:8px;cursor:pointer}
+#big{margin-top:.75rem}
+#box.env,#box.held{position:relative;width:82%;margin:1rem auto 2.5rem;border:0;outline:0;border-radius:4px;background:#fff6e4;color:#3d2440}
+#box.env{min-height:10rem;background:linear-gradient(to bottom right,#d9628c 49.5%,transparent 50%) left top/50% 55% no-repeat,linear-gradient(to bottom left,#d9628c 49.5%,transparent 50%) right top/50% 55% no-repeat,#f08cb0;animation:shake .5s 2}
+#box.held{min-height:15rem;transform-origin:bottom;animation:unfold .9s}
+#box.env:before,#box.env:after,#box.held:before,#box.held:after{content:"";position:absolute;bottom:-1.8rem;width:2.3rem;height:3.6rem;background:linear-gradient(#f3c6a0 65%,#e5739b 65%);border-radius:1rem 1rem .2rem .2rem;box-shadow:0 0 0 3px #20202c}
+#box.env:before,#box.held:before{left:-1.1rem;rotate:25deg}
+#box.env:after,#box.held:after{right:-1.1rem;rotate:-25deg}
+@keyframes shake{50%{rotate:3deg}}
+@keyframes unfold{from{transform:scaleY(.15)}}
+</style>
+</head>
+<body>
+<main>
+<div id="music"></div>
+<canvas id="scene" width="160" height="144" role="img" aria-label="A bar in Germany at night"></canvas>
+<button id="box">▶ Open the bar</button>
+<div id="big"></div>
+</main>
+<script>
+// Write your letter between the backticks
+const LETTER=`Somi,
+
+I found these words that sum up how I feel about you:
+
+“If you asked me how many times you came in my mind, I would say once. Because you came, and never left.”
+
+Happy birthday, Somi. Stay healthy and happy.
+
+Don’t worry about aging, it’s such a blessing. Enjoy the journey.
+
+I wish someday you will come to Berlin and I could show you the town that I grew up in.
+
+I miss you.
+
+- Zehra`;
+const L=[[150,62,48,'#c9806f'],[92,115,58,'#f3e9dc'],[214,120,55,'#f2d64b'],[88,190,66,'#f2c230'],[222,190,62,'#d8477e'],[150,140,76,'#e3262f'],[225,285,58,'#a3121f'],[100,290,62,'#f0cf3a'],[118,218,80,'#e573c9'],[192,235,82,'#f6e6e0'],[152,292,88,'#f7d9c4']];
+function lily(g,x,y,r,c,p,i){
+ if(p<=0)return;
+ g.save();g.translate(x,y);g.rotate(i*.47+(1-p)*-1);g.scale(p,p);
+ for(let n=0;n<6;n++){g.save();g.rotate(n*Math.PI/3);
+  const w=r*(n%2?.34:.25)*p,f=g.createRadialGradient(0,0,0,0,0,r);
+  f.addColorStop(0,'#8a5a20');f.addColorStop(.45,c);f.addColorStop(1,c);
+  g.fillStyle=f;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(-w,-r*.55,0,-r);g.quadraticCurveTo(w,-r*.55,0,0);g.fill();
+  g.strokeStyle='#0006';g.lineWidth=2;g.stroke();g.restore();}
+ g.strokeStyle='#ffe9a0';g.fillStyle='#7a2a10';g.lineWidth=1.5;
+ for(let n=0;n<5;n++){const a=n*1.26,u=Math.cos(a)*r*.36,v=Math.sin(a)*r*.36;g.beginPath();g.moveTo(0,0);g.lineTo(u,v);g.stroke();g.fillRect(u-3,v-2,6,4);}
+ g.restore();
+}
+function bloom(){
+ const cv=document.getElementById('art'),d=devicePixelRatio||1,W=cv.clientWidth*d,H=W*4/3;
+ cv.width=W;cv.height=H;
+ const o=document.createElement('canvas'),C=100,R=130;o.width=C;o.height=R;
+ const g=o.getContext('2d',{willReadFrequently:true}),x=cv.getContext('2d');
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches,t0=performance.now();
+ function frame(now){
+  const t=still?99:(now-t0)/1000;
+  g.setTransform(C/300,0,0,R/390,0,0);g.clearRect(0,0,300,390);
+  const s=Math.min(1,t);
+  g.lineWidth=7;
+  for(let n=-7;n<=7;n++){g.strokeStyle=n%2?'#4fae3c':'#9bd65a';g.beginPath();g.moveTo(150+n*2,385);g.quadraticCurveTo(150+n*6,385-110*s,150+n*19*s,385-(200-Math.abs(n)*18)*s);g.stroke();}
+  L.forEach(([a,b,r,c],i)=>{const q=Math.max(0,Math.min(1,(t-.7-i*.28)/1.2));lily(g,a,b,r,c,1-(1-q)**3,i);});
+  const px=g.getImageData(0,0,C,R).data,cw=W/C,ch=H/R;
+  x.fillStyle='#07050a';x.fillRect(0,0,W,H);
+  x.font='bold '+ch*1.35+'px monospace';x.textBaseline='top';
+  for(let j=0;j<R;j++)for(let k=0;k<C;k++){
+   const m=(j*C+k)*4;
+   if(px[m+3]>90){x.fillStyle=`rgb(${px[m]},${px[m+1]},${px[m+2]})`;x.fillText('@#%*+=08'[(k*7+j*3)%8],k*cw,j*ch);}
+   else if((k*131+j*71)%397==0){x.fillStyle='#ffffff77';x.fillText('.',k*cw,j*ch);}
+  }
+  if(t<5.5&&cv.isConnected)requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+}
+
+const $=i=>document.getElementById(i),c=$('scene').getContext('2d'),box=$('box');
+const R=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x|0,y|0,w,h)};
+const T=(t,x,y,k,z=8)=>{c.font=`bold ${z}px monospace`;c.textAlign='center';c.fillStyle=k;c.fillText(t,x,y)};
+function person(x,y,hair,dress,sit,step){
+ R(x+2,y-1,12,4,hair);R(x,y+2,16,8,hair);R(x-1,y+6,5,12,hair);R(x+12,y+6,5,12,hair);
+ R(x+3,y+5,10,8,'#f3c6a0');R(x+4,y+7,3,1,'#222');R(x+9,y+7,3,1,'#222');R(x+5,y+8,2,2,'#222');R(x+10,y+8,2,2,'#222');
+ R(x+3,y+10,2,1,'#f08a9a');R(x+11,y+10,2,1,'#f08a9a');R(x+7,y+11,3,1,'#c0324f');
+ R(x+11,y,5,3,'#ff5d8f');R(x+13,y+1,1,1,'#fff');
+ R(x+4,y+13,8,5,dress);R(x+3,y+18,10,3,dress);R(x+1,y+21,14,3,dress);R(x+2,y+14,2,6,'#f3c6a0');R(x+12,y+14,2,6,'#f3c6a0');
+ if(sit){R(x+5,y+24,2,6,'#f3c6a0');R(x+9,y+24,2,6,'#f3c6a0');}
+ else{R(x+5,y+24,2,5-step,'#f3c6a0');R(x+9,y+24,2,4+step,'#f3c6a0');R(x+4,y+29-step,3,2,'#c0324f');R(x+9,y+28+step,3,2,'#c0324f');}
+}
+function bunch(x,y){R(x+3,y+6,2,8,'#4fae3c');[[0,2,'#e3262f'],[5,0,'#f7d9c4'],[3,5,'#e573c9']].forEach(([a,b,k])=>{R(x+a+1,y+b,2,6,k);R(x+a-1,y+b+2,6,2,k);R(x+a+1,y+b+2,2,2,'#ffd866')});}
+let start=0,given=false;
+function draw(now){
+ const t=start?(now-start)/1000:0;
+ R(0,0,160,144,'#0b0920');
+ if(t<1.5){
+  for(let i=0;i<40;i++)R(i*47%160,i*29%50,1,1,'#aab');
+  R(20,40,120,90,'#3b2418');R(14,32,132,12,'#1f4a32');
+  R(45,49,70,18,'#f6d365');T('BAR',80,62,'#3d2440',12);
+  T('BERLIN',80,75,'#f6d365',7);
+  R(30,78,30,26,'#f9c870');R(100,78,30,26,'#f9c870');
+  [38,108].forEach(x=>{R(x,88,10,14,'#d98a1f');R(x,85,10,4,'#fff');R(x+10,91,3,7,'#fff');});
+  R(128,46,10,4,'#111');R(128,50,10,4,'#d00');R(128,54,10,4,'#fc0');
+  R(66,82,28,48,'#100c1c');const w=28*(1-Math.min(1,t));R(66,82,w,48,'#8a5a3a');if(w>8)R(66+w-5,106,2,3,'#f6d365');
+  R(0,130,160,14,'#1a1630');
+ }else{
+  R(0,0,160,100,'#4a2c22');for(let x=0;x<160;x+=20)R(x,0,1,100,'#3a2019');
+  for(let y=100;y<144;y+=8)for(let x=0;x<160;x+=8)R(x,y,8,8,(x+y-4)%16?'#2a1a14':'#5a3a28');
+  R(8,3,144,17,'#ff5d8f');R(10,5,140,13,'#fff0f5');T('HAPPY BIRTHDAY SOMI',80,15,'#b0245a',10);
+  R(8,28,10,5,'#111');R(8,33,10,5,'#d00');R(8,38,10,5,'#fc0');
+  for(const y of [40,58]){R(24,y,128,3,'#24140e');for(let i=0;i<13;i++){const k=['#3f7d4a','#b5651d','#7a3fa0'][(i+y)%3];R(28+i*10,y-10,5,10,k);R(29+i*10,y-13,3,3,k);}}
+  R(0,70,160,5,'#c98b4f');R(0,75,160,25,'#6e3f24');for(let x=6;x<160;x+=26)R(x,80,18,15,'#57301b');
+  for(const x of [10,26,128]){R(x,61,8,9,'#e8a020');R(x,59,8,3,'#fff');R(x+8,63,2,4,'#ddd');}
+  const walk=Math.min(1,(t-1.5)/2.5),x=150-70*walk,got=t>5;
+  R(38,104,20,3,'#c0392b');R(46,107,3,14,'#999');R(42,121,11,2,'#999');
+  person(40,80,'#5c3317','#7f8cff',true);
+  person(x,80,'#0b090e','#e5739b',false,walk<1?(t*6|0)%2:0);
+  const p=Math.max(0,Math.min(1,(t-4.2)/.8));
+  bunch(52+(x-60)*p,86);R(50+(x-52)*p,100,9,6,'#fff');R(53+(x-52)*p,102,3,2,'#e3262f');
+  if(got){T('♥',x+8,74,'#ff6f91',12);}
+ }
+ if(start&&t>6&&!given){given=true;give();}
+ requestAnimationFrame(draw);
+}
+const pages=LETTER.split(/\n\s*\n/).flatMap(p=>p.match(/[\s\S]{1,170}(\s|$)|[\s\S]{1,170}/g)||[]);
+let n=-1,typing;
+function type(){
+ const text=pages[n].trim()+(n<pages.length-1?'  ▼':'  ♥');let i=0;
+ clearInterval(typing);typing=setInterval(()=>{box.textContent=text.slice(0,++i);if(i>=text.length){clearInterval(typing);typing=0}},35);
+}
+function give(){
+ const a=document.createElement('canvas');a.id='art';a.style.aspectRatio='3/4';$('big').append(a);bloom();
+ box.textContent='You got a LILY BOUQUET and a LETTER!  ▼';n=-1;box.ready=true;
+}
+box.onclick=()=>{
+ if(!start){start=performance.now();$('music').innerHTML='<iframe width="100%" height="200" style="border:0;border-radius:6px" src="https://www.youtube.com/embed/4JHPTHLWubk?autoplay=1&playsinline=1" title="Nothing Can Change This Love" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>';box.textContent='...';return;}
+ if(!box.ready)return;
+ if(n<0&&!box.classList.contains('held')){box.ready=false;box.className='env';box.textContent='';box.scrollIntoView({block:'center',behavior:'smooth'});
+  setTimeout(()=>{box.className='held';box.ready=true;n=0;type();},1100);return;}
+ if(typing){clearInterval(typing);typing=0;box.textContent=pages[n].trim()+'  ▼';return;}
+ n=(n+1)%pages.length;type();
+};
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
