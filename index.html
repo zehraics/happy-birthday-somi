@@ -100,6 +100,24 @@ function person(x,y,hair,dress,sit,step){
 }
 function bunch(x,y){R(x+3,y+6,2,8,'#4fae3c');[[0,2,'#e3262f'],[5,0,'#f7d9c4'],[3,5,'#e573c9']].forEach(([a,b,k])=>{R(x+a+1,y+b,2,6,k);R(x+a-1,y+b+2,6,2,k);R(x+a+1,y+b+2,2,2,'#ffd866')});}
 let start=0,given=false;
+let end=0;
+function mug(x,y){R(x,y,8,11,'#e8a020');R(x-1,y-3,10,4,'#fff');R(x+8,y+2,3,6,'#ddd');}
+function party(u){
+ const a='#5c3317',b='#0b090e';
+ if(u<3){
+  const k=Math.min(1,u/1.2);
+  person(40+29*k,80,a,'#7f8cff',false,0);person(108-29*k,80,b,'#e5739b',false,0);
+  if(k===1){R(72,95,18,3,'#f3c6a0');R(73,99,18,3,'#f3c6a0');T('♥',80,72-((u*6)%8),'#ff6f91',16);}
+  return;
+ }
+ const up=(u%2)<1;
+ person(36,82,a,'#7f8cff',true);person(108,82,b,'#e5739b',true);
+ R(54,108,52,5,'#c98b4f');R(77,113,6,20,'#57301b');R(66,132,28,3,'#57301b');
+ const l=up?71:58,r=up?81:94,y=up?88:97;
+ R(50,y+6,l-50,3,'#f3c6a0');R(r+8,y+6,110-r-8,3,'#f3c6a0');
+ mug(l,y);mug(r,y);
+ if(up)T('PROST!',80,78,'#fff',10);
+}
 function draw(now){
  const t=start?(now-start)/1000:0;
  R(0,0,160,144,'#0b0920');
@@ -121,6 +139,7 @@ function draw(now){
   for(const y of [40,58]){R(24,y,128,3,'#24140e');for(let i=0;i<13;i++){const k=['#3f7d4a','#b5651d','#7a3fa0'][(i+y)%3];R(28+i*10,y-10,5,10,k);R(29+i*10,y-13,3,3,k);}}
   R(0,70,160,5,'#c98b4f');R(0,75,160,25,'#6e3f24');for(let x=6;x<160;x+=26)R(x,80,18,15,'#57301b');
   for(const x of [10,26,128]){R(x,61,8,9,'#e8a020');R(x,59,8,3,'#fff');R(x+8,63,2,4,'#ddd');}
+ if(end){party((now-end)/1000);}else{
   const walk=Math.min(1,(t-1.5)/2.5),x=150-70*walk,got=t>5;
   R(38,104,20,3,'#c0392b');R(46,107,3,14,'#999');R(42,121,11,2,'#999');
   person(40,80,'#5c3317','#7f8cff',true);
@@ -128,6 +147,7 @@ function draw(now){
   const p=Math.max(0,Math.min(1,(t-4.2)/.8));
   bunch(52+(x-60)*p,86);R(50+(x-52)*p,100,9,6,'#fff');R(53+(x-52)*p,102,3,2,'#e3262f');
   if(got){T('♥',x+8,74,'#ff6f91',12);}
+ }
  }
  if(start&&t>6&&!given){given=true;give();}
  requestAnimationFrame(draw);
@@ -148,6 +168,8 @@ box.onclick=()=>{
  if(n<0&&!box.classList.contains('held')){box.ready=false;box.className='env';box.textContent='';box.scrollIntoView({block:'center',behavior:'smooth'});
   setTimeout(()=>{box.className='held';box.ready=true;n=0;type();},1100);return;}
  if(typing){clearInterval(typing);typing=0;box.textContent=pages[n].trim()+'  ▼';return;}
+ if(n===pages.length-1&&!end){end=performance.now();box.className='';box.textContent='Cheers to you, Somi! ♥  (tap to read the letter again)';$('scene').scrollIntoView({block:'center',behavior:'smooth'});return;}
+ if(!box.className)box.className='held';
  n=(n+1)%pages.length;type();
 };
 requestAnimationFrame(draw);
