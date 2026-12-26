@@ -136,8 +136,29 @@ function party(u){
  if(up)T('PROST!',80,78,'#fff',10);
  if(u>8){c.fillStyle=`rgba(5,4,12,${Math.min(1,(u-8)/2)})`;c.fillRect(0,0,160,144);}
 }
+// SONGS: to change one, edit its name and YouTube ID (the part after youtu.be/ or v=)
+const SONGS=[
+ ['Pretty Boy - The Neighbourhood','Jir-WItz1OI'],
+ ['There Goes My Baby - d4vd','6oAWpMT5-CA'],
+ ['Our Own Summer - The Black Skirts','LwtgRAge4B4']
+];
+let chosen=0,asked=false;
+function ask(){
+ asked=true;box.textContent='“Which song would you like to hear?”';
+ const d=document.createElement('div');
+ SONGS.forEach(([name,id],i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+name;
+  b.style.cssText='display:block;width:100%;margin-top:.5rem;padding:.6rem;font:inherit;background:#f8f8f0;color:#20202c;border:3px solid #8890b0;border-radius:8px';
+  b.onclick=()=>{chosen=performance.now();d.remove();box.textContent='♪ '+name;$('music').innerHTML='<iframe width="100%" height="200" style="border:0;border-radius:6px" src="https://www.youtube.com/embed/'+id+'?autoplay=1&playsinline=1" title="Song" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>';};
+  d.append(b);});
+ box.after(d);
+}
+function player(now){
+ R(6,59,30,11,'#8a5a3a');R(10,57,16,11,'#14101c');R(16,61,4,3,'#e3262f');R(29,57,2,9,'#ddd');R(24,64,6,2,'#ddd');
+ if(chosen){const a=now/200;R(18+Math.cos(a)*5,62+Math.sin(a)*3,2,1,'#fff');T('♪',40,58-((now/150)%8),'#fff',10);}
+}
 function draw(now){
- const t=start?(now-start)/1000:0;
+ let t=start?(now-start)/1000:0;
+ if(t>=4&&!chosen){if(!asked)ask();start=now-4000;t=4;}
  R(0,0,160,144,'#0b0920');
  if(t<1.5){
   for(let i=0;i<40;i++)R(i*47%160,i*29%50,1,1,'#aab');
@@ -156,11 +177,12 @@ function draw(now){
   R(8,28,10,5,'#111');R(8,33,10,5,'#d00');R(8,38,10,5,'#fc0');
   for(const y of [40,58]){R(24,y,128,3,'#24140e');for(let i=0;i<13;i++){const k=['#3f7d4a','#b5651d','#7a3fa0'][(i+y)%3];R(28+i*10,y-10,5,10,k);R(29+i*10,y-13,3,3,k);}}
   R(0,70,160,5,'#c98b4f');R(0,75,160,25,'#6e3f24');for(let x=6;x<160;x+=26)R(x,80,18,15,'#57301b');
-  for(const x of [10,26,128]){R(x,61,8,9,'#e8a020');R(x,59,8,3,'#fff');R(x+8,63,2,4,'#ddd');}
+  for(const x of [128]){R(x,61,8,9,'#e8a020');R(x,59,8,3,'#fff');R(x+8,63,2,4,'#ddd');}
  if(end){party((now-end)/1000);}else{
   const walk=Math.min(1,(t-1.5)/2.5),x=150-70*walk,got=t>5;
   R(38,104,20,3,'#c0392b');R(46,107,3,14,'#999');R(42,121,11,2,'#999');
-  person(40,80,'#5c3317','#7f8cff',true);
+  player(now);const away=chosen?Math.max(0,1-(now-chosen)/800):asked?1:0;
+  person(40-26*away,80,'#5c3317','#7f8cff',!away,0);
   person(x,80,'#0b090e','#e5739b',false,walk<1?(t*6|0)%2:0);
   const p=Math.max(0,Math.min(1,(t-4.2)/.8));
   bunch(52+(x-60)*p,86);R(50+(x-52)*p,100,9,6,'#fff');R(53+(x-52)*p,102,3,2,'#e3262f');
@@ -181,7 +203,7 @@ function give(){
  box.textContent='You got a LILY BOUQUET and a LETTER!  ▼';n=-1;box.ready=true;
 }
 box.onclick=()=>{
- if(!start){start=performance.now();$('music').innerHTML='<iframe width="100%" height="200" style="border:0;border-radius:6px" src="https://www.youtube.com/embed/4JHPTHLWubk?autoplay=1&playsinline=1" title="Nothing Can Change This Love" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>';box.textContent='...';return;}
+ if(!start){start=performance.now();box.textContent='...';return;}
  if(!box.ready)return;
  if(n<0&&!box.classList.contains('held')){box.ready=false;box.className='env';box.textContent='';box.scrollIntoView({block:'center',behavior:'smooth'});
   setTimeout(()=>{box.className='held';box.ready=true;n=0;type();},1100);return;}
