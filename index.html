@@ -26,7 +26,7 @@ canvas{width:100%;display:block;border-radius:6px}
 <body>
 <main>
 
-<canvas id="scene" width="160" height="144" role="img" aria-label="A bar in Germany at night"></canvas>
+<canvas id="scene" width="320" height="288" role="img" aria-label="A bar in Germany at night"></canvas>
 <button id="box">▶ Open the bar</button>
 <div id="big"></div>
 <div id="music" style="margin-top:4rem;opacity:.35"></div>
@@ -90,16 +90,21 @@ function bloom(){
 }
 
 const $=i=>document.getElementById(i),c=$('scene').getContext('2d'),box=$('box');
-const R=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x|0,y|0,w,h)};
+const R=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(Math.round(x*2)/2,Math.round(y*2)/2,w,h)};
 const T=(t,x,y,k,z=8)=>{c.font=`bold ${z}px monospace`;c.textAlign='center';c.fillStyle=k;c.fillText(t,x,y)};
 function person(x,y,hair,dress,sit,step){
- R(x+2,y-1,12,4,hair);R(x,y+2,16,8,hair);R(x-1,y+6,5,12,hair);R(x+12,y+6,5,12,hair);
- R(x+3,y+5,10,8,'#f3c6a0');R(x+4,y+7,3,1,'#222');R(x+9,y+7,3,1,'#222');R(x+5,y+8,2,2,'#222');R(x+10,y+8,2,2,'#222');
- R(x+3,y+10,2,1,'#f08a9a');R(x+11,y+10,2,1,'#f08a9a');R(x+7,y+11,3,1,'#c0324f');
- R(x+11,y,5,3,'#ff5d8f');R(x+13,y+1,1,1,'#fff');
- R(x+4,y+13,8,5,dress);R(x+3,y+18,10,3,dress);R(x+1,y+21,14,3,dress);R(x+2,y+14,2,6,'#f3c6a0');R(x+12,y+14,2,6,'#f3c6a0');
- if(sit){R(x+5,y+24,2,6,'#f3c6a0');R(x+9,y+24,2,6,'#f3c6a0');}
- else{R(x+5,y+24,2,5-step,'#f3c6a0');R(x+9,y+24,2,4+step,'#f3c6a0');R(x+4,y+29-step,3,2,'#c0324f');R(x+9,y+28+step,3,2,'#c0324f');}
+ x=Math.round(x*2)/2;const P=(a,b,w,h,k)=>R(x+a,y+b,w,h,k),skin='#f3c6a0',blink=performance.now()%3200<130;
+ P(3,-2,10,1,hair);P(1,-1,14,3,hair);P(0,2,16,9,hair);P(-1,8,5,11,hair);P(12,8,5,11,hair);
+ P(3.5,3,9,9,skin);P(4.5,12,7,.5,skin);P(3.5,2,6,2,hair);P(3.5,4,2,1,hair);
+ P(4,-.5,6,.5,'#ffffff30');P(1.5,2,.5,8,'#ffffff30');
+ [5,9.5].forEach(e=>{if(blink)P(e,8,1.5,.5,'#222');else{P(e,6.5,1.5,2.5,'#222');P(e,6.5,.5,.5,'#fff');}});
+ P(4,9.5,1.5,.5,'#f08a9a');P(10.5,9.5,1.5,.5,'#f08a9a');P(7,10.5,2,.5,'#c0324f');P(7,12,2,1.5,skin);
+ P(4.5,13,7,5,dress);P(3.5,18,9,2,dress);P(2.5,20,11,2,dress);P(1.5,22,13,2,dress);
+ P(5,13,6,.5,'#ffffff80');P(4.5,17.5,7,.5,'#00000030');P(1.5,23.5,13,.5,'#00000040');P(3,21,1,2,'#ffffff40');
+ P(3,13.5,1.5,3,dress);P(11.5,13.5,1.5,3,dress);P(2.5,16,1.5,5,skin);P(12,16,1.5,5,skin);
+ P(11,0,2,2,'#ff5d8f');P(14,0,2,2,'#ff5d8f');P(13,.5,1,1,'#ffd0e0');
+ const a=sit?6:5-step,b=sit?6:4+step;
+ P(5,24,2,a,skin);P(9,24,2,b,skin);P(4,23.5+a,3.5,1.5,'#c0324f');P(8.5,23.5+b,3.5,1.5,'#c0324f');
 }
 function bunch(x,y){R(x+3,y+6,2,8,'#4fae3c');[[0,2,'#e3262f'],[5,0,'#f7d9c4'],[3,5,'#e573c9']].forEach(([a,b,k])=>{R(x+a+1,y+b,2,6,k);R(x+a-1,y+b+2,6,2,k);R(x+a+1,y+b+2,2,2,'#ffd866')});}
 let start=0,given=false;
@@ -158,6 +163,7 @@ function player(now){
  if(chosen){const a=now/200;R(18+Math.cos(a)*5,62+Math.sin(a)*3,2,1,'#fff');T('♪',40,58-((now/150)%8),'#fff',10);}
 }
 function draw(now){
+ c.setTransform(2,0,0,2,0,0);
  let t=start?(now-start)/1000:0;
  if(t>=4&&!chosen){if(!asked)ask();start=now-4000;t=4;}
  R(0,0,160,144,'#0b0920');
@@ -180,6 +186,7 @@ function draw(now){
   R(0,70,160,5,'#c98b4f');R(0,75,160,25,'#6e3f24');for(let x=6;x<160;x+=26)R(x,80,18,15,'#57301b');
   for(const x of [128]){R(x,61,8,9,'#e8a020');R(x,59,8,3,'#fff');R(x+8,63,2,4,'#ddd');}
  if(end){party((now-end)/1000);}else{
+ [40,120].forEach(x=>{R(x,20,.5,8,'#111');R(x-5,28,10,3,'#2a2a30');R(x-2,31,4,1.5,'#ffe9a0');[26,18,10].forEach(r=>{c.fillStyle='rgba(255,205,110,.06)';c.beginPath();c.arc(x,34,r,0,7);c.fill();});});
   const walk=Math.min(1,(t-1.5)/2.5),x=150-70*walk,got=t>5;
   R(38,104,20,3,'#c0392b');R(46,107,3,14,'#999');R(42,121,11,2,'#999');
   player(now);const away=chosen?Math.max(0,1-(now-chosen)/800):asked?1:0;
