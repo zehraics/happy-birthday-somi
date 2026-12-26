@@ -144,17 +144,18 @@ function party(u){
 }
 // SONGS: to change one, edit its name and YouTube ID (the part after youtu.be/ or v=)
 const SONGS=[
- ['Pretty Boy - The Neighbourhood','Jir-WItz1OI'],
- ['There Goes My Baby - d4vd','6oAWpMT5-CA'],
- ['Our Own Summer - The Black Skirts','LwtgRAge4B4']
+ // name, YouTube ID, second to start at
+ ['Sure Thing (live) - Miguel','kwVL1g15uOY',0],
+ ['Our Own Summer - The Black Skirts','LwtgRAge4B4',0],
+ ['Last Night on Earth - Green Day','xg_Y7Or_hWM',0]
 ];
 let chosen=0,asked=false;
 function ask(){
  asked=true;box.textContent='“Which song would you like to hear?”';
  const d=document.createElement('div');
- SONGS.forEach(([name,id],i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+name;
+ SONGS.forEach(([name,id,start],i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+name;
   b.style.cssText='display:block;width:100%;margin-top:.5rem;padding:.6rem;font:inherit;background:#f8f8f0;color:#20202c;border:3px solid #8890b0;border-radius:8px';
-  b.onclick=()=>{chosen=performance.now();d.remove();box.textContent='♪ '+name;$('music').innerHTML='<iframe width="100%" height="200" style="border:0;border-radius:6px" src="https://www.youtube.com/embed/'+id+'?autoplay=1&playsinline=1" title="Song" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>';};
+  b.onclick=()=>{chosen=performance.now();d.remove();box.textContent='♪ '+name;$('music').innerHTML='<iframe width="100%" height="200" style="border:0;border-radius:6px" src="https://www.youtube.com/embed/'+id+'?autoplay=1&playsinline=1&start='+start+'" title="Song" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>';};
   d.append(b);});
  box.after(d);
 }
